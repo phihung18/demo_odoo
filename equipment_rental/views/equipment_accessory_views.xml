@@ -1,0 +1,48 @@
+<odoo>
+    <record id="view_equipment_accessory_form" model="ir.ui.view">
+        <field name="name">equipment.accessory.form</field>
+        <field name="model">equipment.accessory</field>
+        <field name="arch" type="xml">
+            <form string="Phụ kiện">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                        </group>
+                        <group>
+                            <field name="quantity"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                    </group>
+                    <notebook>
+                        <page string="Thiết bị liên quan" name="equipment">
+                            <field name="equipment_ids">
+                                <tree>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="category_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_equipment_accessory_tree" model="ir.ui.view">
+        <field name="name">equipment.accessory.tree</field>
+        <field name="model">equipment.accessory</field>
+        <field name="arch" type="xml">
+            <tree string="Phụ kiện">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="quantity"/>
+                <field name="description"/>
+            </tree>
+        </field>
+    </record>
+</odoo>

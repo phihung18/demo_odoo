@@ -1,0 +1,104 @@
+<odoo>
+    <!-- ========== ACTIONS - Định nghĩa trước ========== -->
+    
+    <record id="action_equipment_rental_all" model="ir.actions.act_window">
+        <field name="name">Tất cả phiếu mượn</field>
+        <field name="res_model">equipment.rental</field>
+        <field name="view_mode">tree,form,pivot,graph,calendar</field>
+        <field name="domain">[]</field>
+    </record>
+
+    <record id="action_equipment_category" model="ir.actions.act_window">
+        <field name="name">Danh mục thiết bị</field>
+        <field name="res_model">equipment.category</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_equipment_accessory" model="ir.actions.act_window">
+        <field name="name">Phụ kiện</field>
+        <field name="res_model">equipment.accessory</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_equipment_statistics" model="ir.actions.act_window">
+        <field name="name">Thống kê thiết bị</field>
+        <field name="res_model">equipment.equipment</field>
+        <field name="view_mode">pivot,graph</field>
+    </record>
+
+    <!-- ========== MENU ITEMS - Định nghĩa sau ========== -->
+    
+    <!-- Main Menu -->
+    <menuitem id="menu_equipment_rental_root"
+              name="Mượn thiết bị"
+              sequence="10"
+              web_icon="equipment_rental,static/description/icon.png"/>
+
+    <!-- Phiếu mượn -->
+    <menuitem id="menu_equipment_rental"
+              name="Phiếu mượn"
+              parent="menu_equipment_rental_root"
+              sequence="10"/>
+
+    <menuitem id="menu_equipment_rental_my"
+              name="Phiếu của tôi"
+              parent="menu_equipment_rental"
+              action="action_equipment_rental"
+              sequence="10"/>
+
+    <menuitem id="menu_equipment_rental_all"
+              name="Tất cả phiếu mượn"
+              parent="menu_equipment_rental"
+              action="action_equipment_rental_all"
+              groups="group_equipment_rental_manager"
+              sequence="20"/>
+
+    <!-- Thiết bị -->
+    <menuitem id="menu_equipment"
+              name="Thiết bị"
+              parent="menu_equipment_rental_root"
+              sequence="20"/>
+
+    <menuitem id="menu_equipment_equipment"
+              name="Danh sách thiết bị"
+              parent="menu_equipment"
+              action="action_equipment_equipment"
+              sequence="10"/>
+
+    <menuitem id="menu_equipment_category"
+              name="Danh mục thiết bị"
+              parent="menu_equipment"
+              action="action_equipment_category"
+              sequence="20"/>
+
+    <menuitem id="menu_equipment_accessory"
+              name="Phụ kiện"
+              parent="menu_equipment"
+              action="action_equipment_accessory"
+              sequence="30"/>
+
+    <!-- Báo cáo -->
+    <menuitem id="menu_equipment_reports"
+              name="Báo cáo"
+              parent="menu_equipment_rental_root"
+              sequence="30"/>
+
+    <menuitem id="menu_equipment_rental_analysis"
+              name="Phân tích mượn thiết bị"
+              parent="menu_equipment_reports"
+              action="action_equipment_rental_report"
+              sequence="10"/>
+
+    <menuitem id="menu_equipment_analysis"
+              name="Thống kê thiết bị"
+              parent="menu_equipment_reports"
+              action="action_equipment_statistics"
+              sequence="20"/>
+
+    <!-- Cấu hình -->
+    <menuitem id="menu_equipment_config"
+              name="Cấu hình"
+              parent="menu_equipment_rental_root"
+              groups="group_equipment_rental_manager"
+              sequence="100"/>
+</odoo>

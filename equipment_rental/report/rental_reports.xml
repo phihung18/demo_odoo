@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Report Action -->
+    <record id="action_report_rental_receipt" model="ir.actions.report">
+        <field name="name">Phiếu mượn thiết bị</field>
+        <field name="model">equipment.rental</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">equipment_rental.report_rental_receipt</field>
+        <field name="report_file">equipment_rental.report_rental_receipt</field>
+        <field name="binding_model_id" ref="model_equipment_rental"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+    </record>
+
+    <!-- Report Action for Analysis -->
+    <record id="action_equipment_rental_report" model="ir.actions.act_window">
+        <field name="name">Báo cáo mượn thiết bị</field>
+        <field name="res_model">equipment.rental</field>
+        <field name="view_mode">pivot,graph</field>
+        <field name="context">{
+            'search_default_this_month': 1,
+        }</field>
+    </record>
+
+    <!-- Report Template -->
+    <template id="report_rental_receipt">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="text-center">PHIẾU MƯỢN THIẾT BỊ</h2>
+                        
+                        <div class="row mt32 mb32">
+                            <div class="col-6">
+                                <strong>Số phiếu:</strong> <span t-field="o.name"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Trạng thái:</strong> 
+                                <span t-if="o.state == 'draft'">Nháp</span>
+                                <span t-if="o.state == 'confirmed'">Đã xác nhận</span>
+                                <span t-if="o.state == 'ongoing'">Đang mượn</span>
+                                <span t-if="o.state == 'returned'">Đã trả</span>
+                                <span t-if="o.state == 'cancelled'">Đã hủy</span>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Người mượn:</strong> <span t-field="o.user_id.name"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Phòng ban:</strong> <span t-field="o.department_id.name"/>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt8">
+                            <div class="col-6">
+                                <strong>Ngày yêu cầu:</strong> <span t-field="o.date_requested" t-options='{"widget": "datetime"}'/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Dự án:</strong> <span t-field="o.project_id.name"/>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt8">
+                            <div class="col-6">
+                                <strong>Thời gian bắt đầu:</strong> <span t-field="o.date_from" t-options='{"widget": "datetime"}'/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Thời gian dự kiến trả:</strong> <span t-field="o.date_to" t-options='{"widget": "datetime"}'/>
+                            </div>
+                        </div>
+                        
+                        <div class="row mt16">
+                            <div class="col-12">
+                                <strong>Mục đích mượn:</strong>
+                                <p t-field="o.purpose"/>
+                            </div>
+                        </div>
+                        
+                        <h4 class="mt32">Danh sách thiết bị</h4>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>STT</th>
+                                    <th>Tên thiết bị</th>
+                                    <th class="text-right">Số lượng</th>
+                                    <th class="text-right">Thời gian dự kiến (giờ)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.rental_line_ids" t-as="line">
+                                    <td><span t-esc="line_index + 1"/></td>
+                                    <td><span t-field="line.equipment_id.name"/></td>
+                                    <td class="text-right"><span t-field="line.quantity"/></td>
+                                    <td class="text-right"><span t-field="line.planned_hours"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="row mt32">
+                            <div class="col-6 text-center">
+                                <strong>Người mượn</strong>
+                                <br/><br/><br/>
+                                <span t-field="o.user_id.name"/>
+                            </div>
+                            <div class="col-6 text-center">
+                                <strong>Người phê duyệt</strong>
+                                <br/><br/><br/>
+                                <span t-field="o.approved_by.name"/>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

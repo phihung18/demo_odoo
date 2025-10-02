@@ -1,0 +1,189 @@
+<odoo>
+    <template id="report_rental_receipt">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <!-- Header -->
+                        <div class="row mt32 mb32">
+                            <div class="col-8">
+                                <h2>
+                                    <span t-if="o.state == 'draft'">PHIẾU ĐỀ XUẤT MƯỢN THIẾT BỊ</span>
+                                    <span t-if="o.state in ['confirmed', 'ongoing']">PHIẾU MƯỢN THIẾT BỊ</span>
+                                    <span t-if="o.state == 'returned'">BIÊN BẢN BÀN GIAO THIẾT BỊ</span>
+                                </h2>
+                            </div>
+                            <div class="col-4 text-right">
+                                <h3>
+                                    <span t-field="o.name"/>
+                                </h3>
+                            </div>
+                        </div>
+
+                        <!-- Thông tin người mượn -->
+                        <div class="row mb16">
+                            <div class="col-12">
+                                <strong>I. THÔNG TIN NGƯỜI MƯỢN</strong>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <table class="table table-sm">
+                                    <tr>
+                                        <td width="40%"><strong>Họ tên:</strong></td>
+                                        <td><span t-field="o.user_id.name"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Phòng ban:</strong></td>
+                                        <td><span t-field="o.department_id.name"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Dự án:</strong></td>
+                                        <td><span t-field="o.project_id.name"/></td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-6">
+                                <table class="table table-sm">
+                                    <tr>
+                                        <td width="40%"><strong>Ngày mượn:</strong></td>
+                                        <td><span t-field="o.date_from" t-options='{"widget": "datetime"}'/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Ngày dự kiến trả:</strong></td>
+                                        <td><span t-field="o.date_to" t-options='{"widget": "datetime"}'/></td>
+                                    </tr>
+                                    <tr t-if="o.date_returned">
+                                        <td><strong>Ngày trả thực tế:</strong></td>
+                                        <td>
+                                            <span t-field="o.date_returned" t-options='{"widget": "datetime"}'/>
+                                            <span t-if="o.is_late" class="badge badge-danger ml-2">Trả trễ <t t-esc="'%.1f' % o.late_hours"/> giờ</span>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Mục đích -->
+                        <div class="row mb16">
+                            <div class="col-12">
+                                <strong>Mục đích:</strong>
+                                <p t-field="o.purpose"/>
+                            </div>
+                        </div>
+
+                        <!-- Danh sách thiết bị -->
+                        <div class="row mt32 mb16">
+                            <div class="col-12">
+                                <strong>II. DANH SÁCH THIẾT BỊ</strong>
+                            </div>
+                        </div>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">STT</th>
+                                    <th>Mã thiết bị</th>
+                                    <th>Tên thiết bị</th>
+                                    <th class="text-center">Số lượng</th>
+                                    <th class="text-right">Số giờ dự kiến</th>
+                                    <th class="text-right" t-if="o.state == 'returned'">Số giờ thực tế</th>
+                                    <th>Phụ kiện kèm theo</th>
+                                    <th t-if="o.state != 'draft'">Tình trạng</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.rental_line_ids" t-as="line">
+                                    <td class="text-center">
+                                        <span t-esc="line_index + 1"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="line.equipment_id.code"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="line.equipment_id.name"/>
+                                    </td>
+                                    <td class="text-center">
+                                        <span t-field="line.quantity"/>
+                                    </td>
+                                    <td class="text-right">
+                                        <span t-field="line.planned_hours"/> giờ
+                                    </td>
+                                    <td class="text-right" t-if="o.state == 'returned'">
+                                        <span t-field="line.actual_hours"/> giờ
+                                        <br/>
+                                        <small>(<span t-esc="'%.2f' % line.capacity_used"/> <span t-field="line.equipment_id.capacity_unit"/>)</small>
+                                    </td>
+                                    <td>
+                                        <span t-foreach="line.accessory_ids" t-as="accessory">
+                                            <span t-field="accessory.name"/>
+                                            <t t-if="not accessory_last">, </t>
+                                        </span>
+                                    </td>
+                                    <td t-if="o.state != 'draft'">
+                                        <t t-if="line.condition_before">
+                                            <strong>Trước:</strong> <span t-field="line.condition_before"/><br/>
+                                        </t>
+                                        <t t-if="line.condition_after">
+                                            <strong>Sau:</strong> <span t-field="line.condition_after"/>
+                                        </t>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Ghi chú -->
+                        <div class="row mt16" t-if="o.note_before or o.note_after">
+                            <div class="col-12">
+                                <strong>III. GHI CHÚ</strong>
+                            </div>
+                        </div>
+                        <div class="row" t-if="o.note_before">
+                            <div class="col-12">
+                                <p><strong>Ghi chú khi mượn:</strong></p>
+                                <p t-field="o.note_before"/>
+                            </div>
+                        </div>
+                        <div class="row" t-if="o.note_after">
+                            <div class="col-12">
+                                <p><strong>Ghi chú khi trả:</strong></p>
+                                <p t-field="o.note_after"/>
+                            </div>
+                        </div>
+
+                        <!-- Chữ ký -->
+                        <div class="row mt64">
+                            <div class="col-6 text-center">
+                                <p><strong>NGƯỜI MƯỢN</strong></p>
+                                <p><em>(Ký và ghi rõ họ tên)</em></p>
+                                <br/><br/><br/>
+                                <p>
+                                    <span t-field="o.user_id.name"/>
+                                </p>
+                            </div>
+                            <div class="col-6 text-center">
+                                <p><strong>NGƯỜI PHÊ DUYỆT</strong></p>
+                                <p><em>(Ký và ghi rõ họ tên)</em></p>
+                                <br/><br/><br/>
+                                <p t-if="o.approved_by">
+                                    <span t-field="o.approved_by.name"/>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Footer note -->
+                        <div class="row mt32">
+                            <div class="col-12 text-center">
+                                <small>
+                                    <em>
+                                        Phiếu này được in tự động từ hệ thống vào 
+                                        <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y %H:%M')"/>
+                                    </em>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

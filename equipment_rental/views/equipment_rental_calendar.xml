@@ -1,0 +1,18 @@
+<odoo>
+    <!-- Calendar View for Rental -->
+    <record id="view_equipment_rental_calendar" model="ir.ui.view">
+        <field name="name">equipment.rental.calendar</field>
+        <field name="model">equipment.rental</field>
+        <field name="arch" type="xml">
+            <calendar string="Lịch mượn thiết bị" 
+                      date_start="date_from" 
+                      date_stop="date_to" 
+                      color="user_id"
+                      mode="month">
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+</odoo>

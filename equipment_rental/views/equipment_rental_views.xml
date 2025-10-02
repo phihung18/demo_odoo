@@ -1,0 +1,245 @@
+<odoo>
+    <!-- Form View - Phiếu mượn thiết bị -->
+    <record id="view_equipment_rental_form" model="ir.ui.view">
+        <field name="name">equipment.rental.form</field>
+        <field name="model">equipment.rental</field>
+        <field name="arch" type="xml">
+            <form string="Phiếu mượn thiết bị">
+                <header>
+                    <button name="action_confirm" string="Xác nhận" type="object" 
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_start_rental" string="Bắt đầu mượn" type="object" 
+                            class="oe_highlight" invisible="state != 'confirmed'"/>
+                    <button name="action_return" string="Trả thiết bị" type="object" 
+                            class="oe_highlight" invisible="state != 'ongoing'"/>
+                    <button name="action_cancel" string="Hủy" type="object" 
+                            invisible="state not in ['draft', 'confirmed']"/>
+                    <button name="action_print_receipt" string="In phiếu" type="object" 
+                            class="oe_highlight"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,ongoing,returned"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group>
+                            <field name="user_id" required="1"/>
+                            <field name="employee_id"/>
+                            <field name="department_id"/>
+                            <field name="project_id"/>
+                        </group>
+                        <group>
+                            <field name="date_requested"/>
+                            <field name="date_from" required="1"/>
+                            <field name="date_to" required="1"/>
+                            <field name="date_returned" readonly="1"/>
+                            <field name="approved_by" readonly="1"/>
+                        </group>
+                    </group>
+                    
+                    <group>
+                        <field name="purpose" placeholder="Mô tả mục đích sử dụng thiết bị..."/>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Thiết bị mượn" name="equipment_lines">
+                            <field name="rental_line_ids">
+                                <tree editable="bottom">
+                                    <field name="equipment_id" required="1"/>
+                                    <field name="quantity" required="1"/>
+                                    <field name="available_quantity" readonly="1"/>
+                                    <field name="planned_hours" required="1"/>
+                                    <field name="actual_hours" readonly="1"/>
+                                    <field name="efficiency" readonly="1" string="Hiệu suất (%)"/>
+                                    <field name="capacity_used" readonly="1"/>
+                                    <field name="accessory_ids" widget="many2many_tags"/>
+                                    <field name="condition_before" placeholder="Tình trạng khi mượn..."/>
+                                    <field name="condition_after" placeholder="Tình trạng khi trả..."/>
+                                </tree>
+                                <form>
+                                    <group>
+                                        <group string="Thông tin thiết bị">
+                                            <field name="equipment_id" required="1"/>
+                                            <field name="quantity" required="1"/>
+                                            <field name="available_quantity" readonly="1"/>
+                                            <field name="planned_hours" required="1"/>
+                                            <field name="actual_hours" readonly="1"/>
+                                            <field name="efficiency" readonly="1" widget="progressbar"/>
+                                            <field name="capacity_used" readonly="1"/>
+                                        </group>
+                                        <group string="Phụ kiện">
+                                            <field name="accessory_ids" widget="many2many_tags" 
+                                                   placeholder="Chọn phụ kiện đi kèm..."/>
+                                            <field name="accessory_note" 
+                                                   placeholder="Ghi chú về phụ kiện (số serial, tình trạng...)"/>
+                                        </group>
+                                    </group>
+                                    
+                                    <group string="Tình trạng thiết bị">
+                                        <group string="Khi mượn">
+                                            <field name="image_before" widget="image" class="oe_avatar"/>
+                                            <field name="condition_before" 
+                                                   placeholder="Mô tả chi tiết tình trạng thiết bị khi nhận:&#10;- Vỏ ngoài: mới/cũ/trầy xước&#10;- Chức năng: hoạt động tốt/lỗi nhẹ&#10;- Màn hình: nguyên vẹn/có vết&#10;- Phụ kiện: đầy đủ/thiếu"/>
+                                        </group>
+                                        <group string="Khi trả">
+                                            <field name="image_after" widget="image" class="oe_avatar"/>
+                                            <field name="condition_after" 
+                                                   placeholder="Mô tả chi tiết tình trạng thiết bị khi trả:&#10;- So sánh với lúc nhận&#10;- Có hư hỏng/mất mát gì không&#10;- Tình trạng phụ kiện"/>
+                                            <field name="rating" widget="radio"/>
+                                        </group>
+                                    </group>
+                                    
+                                    <group>
+                                        <field name="note" placeholder="Ghi chú khác..."/>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                        
+                        <page string="Hình ảnh tổng quan" name="images">
+                            <group>
+                                <group string="Trước khi mượn">
+                                    <field name="image_before" widget="image" class="oe_avatar"/>
+                                    <field name="note_before" placeholder="Ghi chú chung về tình trạng tất cả thiết bị..."/>
+                                </group>
+                                <group string="Sau khi trả">
+                                    <field name="image_after" widget="image" class="oe_avatar"/>
+                                    <field name="note_after" placeholder="Ghi chú khi trả tất cả thiết bị..."/>
+                                </group>
+                            </group>
+                        </page>
+                        
+                        <page string="Thống kê" name="statistics">
+                            <group>
+                                <group>
+                                    <field name="planned_duration" readonly="1"/>
+                                    <field name="actual_duration" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="is_late" readonly="1"/>
+                                    <field name="late_hours" readonly="1" invisible="not is_late"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="view_equipment_rental_tree" model="ir.ui.view">
+        <field name="name">equipment.rental.tree</field>
+        <field name="model">equipment.rental</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="is_late" decoration-info="state == 'draft'" 
+                  decoration-success="state == 'returned'">
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="department_id"/>
+                <field name="project_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="date_returned"/>
+                <field name="is_late" invisible="1"/>
+                <field name="state" widget="badge" 
+                       decoration-info="state == 'draft'" 
+                       decoration-warning="state == 'confirmed'"
+                       decoration-primary="state == 'ongoing'"
+                       decoration-success="state == 'returned'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_equipment_rental_search" model="ir.ui.view">
+        <field name="name">equipment.rental.search</field>
+        <field name="model">equipment.rental</field>
+        <field name="arch" type="xml">
+            <search string="Tìm kiếm phiếu mượn">
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="project_id"/>
+                <field name="department_id"/>
+                <filter string="Của tôi" name="my_rentals" domain="[('user_id', '=', uid)]"/>
+                <filter string="Nháp" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Đã xác nhận" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Đang mượn" name="ongoing" domain="[('state', '=', 'ongoing')]"/>
+                <filter string="Trả trễ" name="late" domain="[('is_late', '=', True)]"/>
+                <separator/>
+                <filter string="Tháng này" name="this_month" 
+                        domain="[('date_from', '&gt;=', (context_today() - relativedelta(day=1)).strftime('%Y-%m-%d')),
+                                 ('date_from', '&lt;', (context_today() + relativedelta(months=1, day=1)).strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Nhóm theo">
+                    <filter string="Người mượn" name="group_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Phòng ban" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Dự án" name="group_project" context="{'group_by': 'project_id'}"/>
+                    <filter string="Trạng thái" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Ngày mượn" name="group_date" context="{'group_by': 'date_from'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_equipment_rental" model="ir.actions.act_window">
+        <field name="name">Phiếu mượn thiết bị</field>
+        <field name="res_model">equipment.rental</field>
+        <field name="view_mode">tree,form,pivot,graph</field>
+        <field name="context">{'search_default_my_rentals': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tạo phiếu mượn thiết bị mới
+            </p>
+        </field>
+    </record>
+
+    <!-- Pivot View -->
+    <record id="view_equipment_rental_pivot" model="ir.ui.view">
+        <field name="name">equipment.rental.pivot</field>
+        <field name="model">equipment.rental</field>
+        <field name="arch" type="xml">
+            <pivot string="Phân tích mượn thiết bị">
+                <field name="user_id" type="row"/>
+                <field name="date_from" interval="month" type="col"/>
+                <field name="planned_duration" type="measure"/>
+                <field name="actual_duration" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Graph View -->
+    <record id="view_equipment_rental_graph" model="ir.ui.view">
+        <field name="name">equipment.rental.graph</field>
+        <field name="model">equipment.rental</field>
+        <field name="arch" type="xml">
+            <graph string="Biểu đồ mượn thiết bị" type="bar">
+                <field name="user_id"/>
+                <field name="planned_duration" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Calendar View -->
+    <record id="view_equipment_rental_calendar" model="ir.ui.view">
+        <field name="name">equipment.rental.calendar</field>
+        <field name="model">equipment.rental</field>
+        <field name="arch" type="xml">
+            <calendar string="Lịch mượn thiết bị" date_start="date_from" date_stop="date_to" 
+                      color="user_id" mode="month">
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+</odoo>

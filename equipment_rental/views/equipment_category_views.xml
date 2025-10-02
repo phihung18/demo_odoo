@@ -1,0 +1,35 @@
+<odoo>
+    <record id="view_equipment_category_form" model="ir.ui.view">
+        <field name="name">equipment.category.form</field>
+        <field name="model">equipment.category</field>
+        <field name="arch" type="xml">
+            <form string="Danh mục thiết bị">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_equipment_equipment)d" type="action" 
+                                class="oe_stat_button" icon="fa-wrench"
+                                context="{'search_default_category_id': active_id}">
+                            <field name="equipment_count" widget="statinfo" string="Thiết bị"/>
+                        </button>
+                    </div>
+                    <group>
+                        <field name="name"/>
+                        <field name="description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_equipment_category_tree" model="ir.ui.view">
+        <field name="name">equipment.category.tree</field>
+        <field name="model">equipment.category</field>
+        <field name="arch" type="xml">
+            <tree string="Danh mục thiết bị">
+                <field name="name"/>
+                <field name="equipment_count"/>
+                <field name="description"/>
+            </tree>
+        </field>
+    </record>
+</odoo>

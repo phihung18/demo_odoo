@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_equipment_equipment_user,equipment.equipment.user,model_equipment_equipment,group_equipment_rental_user,1,0,0,0
+access_equipment_equipment_manager,equipment.equipment.manager,model_equipment_equipment,group_equipment_rental_manager,1,1,1,1
+access_equipment_category_user,equipment.category.user,model_equipment_category,group_equipment_rental_user,1,0,0,0
+access_equipment_category_manager,equipment.category.manager,model_equipment_category,group_equipment_rental_manager,1,1,1,1
+access_equipment_accessory_user,equipment.accessory.user,model_equipment_accessory,group_equipment_rental_user,1,0,0,0
+access_equipment_accessory_manager,equipment.accessory.manager,model_equipment_accessory,group_equipment_rental_manager,1,1,1,1
+access_equipment_rental_user,equipment.rental.user,model_equipment_rental,group_equipment_rental_user,1,1,1,0
+access_equipment_rental_manager,equipment.rental.manager,model_equipment_rental,group_equipment_rental_manager,1,1,1,1
+access_equipment_rental_line_user,equipment.rental.line.user,model_equipment_rental_line,group_equipment_rental_user,1,1,1,0
+access_equipment_rental_line_manager,equipment.rental.line.manager,model_equipment_rental_line,group_equipment_rental_manager,1,1,1,1
